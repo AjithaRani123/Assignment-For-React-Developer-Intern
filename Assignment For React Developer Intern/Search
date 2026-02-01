@@ -1,0 +1,41 @@
+import { useState } from "react";
+
+const names = ["Ajitha Rani", "Ankit Kumar", "React Developer", "Frontend Intern"];
+
+export default function SearchList() {
+  const [q, setQ] = useState("");
+
+  const highlight = (text) => {
+    if (!q) return text;
+    return text.split(new RegExp(`(${q})`, "gi")).map((p, i) =>
+      p.toLowerCase() === q.toLowerCase()
+        ? <b key={i} className="text-blue-600">{p}</b>
+        : p
+    );
+  };
+
+  const filtered = names.filter(n =>
+    n.toLowerCase().includes(q.toLowerCase())
+  );
+
+  return (
+    <div className="p-4 border rounded">
+      <h2 className="text-xl font-bold">Search</h2>
+
+      <input
+        value={q}
+        onChange={e => setQ(e.target.value)}
+        className="border p-2 w-full mb-2"
+        placeholder="Search..."
+      />
+
+      <p>Results: {filtered.length}</p>
+
+      {filtered.length === 0 && <p>No matches found</p>}
+
+      {filtered.map((n, i) => (
+        <div key={i}>{highlight(n)}</div>
+      ))}
+    </div>
+  );
+}

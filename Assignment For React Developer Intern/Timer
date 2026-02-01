@@ -1,0 +1,74 @@
+import { useEffect, useState } from "react";
+
+export default function CountdownTimer() {
+  const [initial, setInitial] = useState(10);
+  const [time, setTime] = useState(10000);
+  const [status, setStatus] = useState("Idle");
+
+  useEffect(() => {
+    const saved = JSON.parse(localStorage.getItem("timer"));
+    if (saved) {
+      const passed = Date.now() - saved.last;
+      setTime(Math.max(0, saved.time - passed));
+      setStatus(saved.status);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (status !== "Running") return;
+    const id = setInterval(() => {
+      setTime(t => {
+        if (t <= 10) {
+          setStatus("Completed");
+          clearInterval(id);
+          return 0;
+        }
+        return t - 10;
+      });
+    }, 10);
+
+    return () => clearInterval(id);
+  }, [status]);
+
+  useEffect(() => {
+    localStorage.setItem("timer", JSON.stringify({
+      time, status, last: Date.now()
+    }));
+  }, [time, status]);
+
+  return (
+    <div className="p-4 border rounded mb-6">
+      <h2 className="text-xl font-bold">Timer</h2>
+
+      <input
+        type="number"
+        disabled={status === "Running"}
+        value={initial}
+        onChange={e => {
+          setInitial(e.target.value);
+          setTime(e.target.value * 1000);
+        }}
+      />
+
+      <h3>{(time / 1000).toFixed(2)}s</h3>
+      <p>Status: {status}</p>
+
+      {status !== "Completed" && (
+        <>
+          <button onClick={() => setStatus("Running")}>Start</button>
+          <button onClick={() => setStatus("Paused")}>Pause</button>
+          <button onClick={() => setStatus("Running")}>Resume</button>
+        </>
+      )}
+
+      <button onClick={() => {
+        setStatus("Idle");
+        setTime(initial * 1000);
+      }}>
+        Reset
+      </button>
+
+      {status === "Completed" && <p>Time’s up!</p>}
+    </div>
+  );
+}

@@ -1,0 +1,61 @@
+import { useState } from "react";
+
+export default function UserForm() {
+  const [form, setForm] = useState({ name: "", email: "", id: "", password: "" });
+  const [errors, setErrors] = useState({});
+  const [show, setShow] = useState(false);
+  const [submitted, setSubmitted] = useState(null);
+
+  const validate = () => {
+    let e = {};
+    if (!form.name.trim()) e.name = "Name required";
+    if (!/\S+@\S+\.\S+/.test(form.email)) e.email = "Invalid email";
+    if (!form.id.trim()) e.id = "ID required";
+    if (!form.password.trim()) e.password = "Password required";
+    setErrors(e);
+    return Object.keys(e).length === 0;
+  };
+
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    if (!validate()) return;
+    setSubmitted(form);
+    setForm({ name: "", email: "", id: "", password: "" });
+  };
+
+  return (
+    <div className="p-4 border rounded mb-6">
+      <h2 className="text-xl font-bold mb-2">User Form</h2>
+
+      <form onSubmit={handleSubmit}>
+        {["name", "email", "id"].map(field => (
+          <div key={field} className="mb-2">
+            <input
+              placeholder={field}
+              value={form[field]}
+              onChange={e => setForm({ ...form, [field]: e.target.value })}
+              className="border p-2 w-full"
+            />
+            {errors[field] && <p className="text-red-500">{errors[field]}</p>}
+          </div>
+        ))}
+
+        <input
+          type={show ? "text" : "password"}
+          placeholder="password"
+          value={form.password}
+          onChange={e => setForm({ ...form, password: e.target.value })}
+          className="border p-2 w-full"
+        />
+        <button type="button" onClick={() => setShow(!show)}>
+          {show ? "Hide" : "Show"} Password
+        </button>
+        {errors.password && <p className="text-red-500">{errors.password}</p>}
+
+        <button className="bg-green-500 text-white px-4 mt-2">Submit</button>
+      </form>
+
+      {submitted && <pre>{JSON.stringify(submitted, null, 2)}</pre>}
+    </div>
+  );
+}
